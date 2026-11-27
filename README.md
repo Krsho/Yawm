@@ -27,7 +27,7 @@ the Cross-Platform Development course.
 - [x] StyleSheet theme with light and dark mode, responsive layout and safe areas
 - [x] Practice list with `SectionList`, filters, sorting, empty, loading and error states
 - [x] Expo Router navigation with a dynamic practice detail route
-- [ ] Tabs and an Add / Edit Practice modal
+- [x] Tabs and an Add / Edit Practice modal
 - [ ] Create and edit forms with validation
 - [ ] Global state for practices and settings
 - [ ] Local persistence on the device
@@ -55,10 +55,12 @@ The phone and computer must be on the same Wi-Fi network; otherwise run
 ```
 src/
   app/               Expo Router routes: every file is a screen with its own address
-    _layout.tsx      Root Stack that holds all screens
-    index.tsx        Home (/): switches between the tab screens (temporary, until Week 8 tabs)
+    _layout.tsx      Root Stack: the tabs, plus the screens that open over them
+    (tabs)/          Tab bar: Today (index), Practices, Knowledge, History
     practice/[id].tsx  Practice details (/practice/fajr, ...), a dynamic route
-  components/        Reusable UI: Card, Badge, Button, Checkbox, ProgressBar/Ring, tab bar…
+    settings.tsx     Settings, opened from the Today screen
+    add-practice.tsx Add / Edit Practice, shown as a modal
+  components/        Reusable UI: Card, Badge, Button, Checkbox, ProgressBar/Ring…
   screens/           One file per screen
   data/mockData.ts   Static sample practices, hadith, Arabic word and history
   data/api.ts        Fake API: returns the sample practices after a short delay (until Supabase)
@@ -83,6 +85,9 @@ src/
 - **Week 7** — Switched to Expo Router. The practice details are a dynamic route,
   `/practice/[id]`, opened from the Practices list and the Today screen with
   `router.push`; an unknown id shows a "Practice not found" message.
+- **Week 8** — The temporary state-based tab bar is replaced by Expo Router tabs in the
+  `(tabs)` route group (Today, Practices, Knowledge, History). Add / Edit Practice opens
+  as a modal over the tabs, and Settings is a route of its own.
 
 ## Screenshots
 

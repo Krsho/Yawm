@@ -24,5 +24,11 @@ export default function PracticeRoute() {
     );
   }
 
-  return <PracticeDetailsScreen practice={practice} onBack={goBack} />;
+  return (
+    <PracticeDetailsScreen
+      practice={practice}
+      onBack={goBack}
+      onEdit={() => router.push('/add-practice')}
+    />
+  );
 }

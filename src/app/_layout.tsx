@@ -4,7 +4,18 @@ import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
- * Root layout: every route in src/app is a screen in this Stack.
+ * Root layout. The navigators form this tree:
+ *
+ * Root Stack              src/app/_layout.tsx
+ *   (tabs) Tabs           src/app/(tabs)/_layout.tsx
+ *     index               Today (/)
+ *     practices           Practices
+ *     knowledge           Knowledge
+ *     history             History
+ *   practice/[id]         Practice details, over the tabs
+ *   settings              Settings, over the tabs
+ *   add-practice          Add Practice (modal)
+ *
  * The screens draw their own headers, so the Stack header is hidden.
  */
 export default function RootLayout() {
@@ -19,7 +30,10 @@ export default function RootLayout() {
           // Background behind the screens, so no white flash appears during the slide in dark mode.
           contentStyle: { backgroundColor: theme.background },
         }}
-      />
+      >
+        {/* A modal slides up from the bottom and covers the tab bar. */}
+        <Stack.Screen name="add-practice" options={{ presentation: 'modal' }} />
+      </Stack>
     </>
   );
 }
