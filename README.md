@@ -28,7 +28,7 @@ the Cross-Platform Development course.
 - [x] Practice list with `SectionList`, filters, sorting, empty, loading and error states
 - [x] Expo Router navigation with a dynamic practice detail route
 - [x] Tabs and an Add / Edit Practice modal
-- [ ] Create and edit forms with validation
+- [x] Create and edit forms with validation
 - [ ] Global state for practices and settings
 - [ ] Local persistence on the device
 - [ ] Device feature (daily reminder notifications / haptics)
@@ -59,7 +59,8 @@ src/
     (tabs)/          Tab bar: Today (index), Practices, Knowledge, History
     practice/[id].tsx  Practice details (/practice/fajr, ...), a dynamic route
     settings.tsx     Settings, opened from the Today screen
-    add-practice.tsx Add / Edit Practice, shown as a modal
+    add-practice.tsx Add Practice form, shown as a modal
+    edit-practice/[id].tsx  Edit Practice: the same form, filled with the saved practice
   components/        Reusable UI: Card, Badge, Button, Checkbox, ProgressBar/Ring…
   screens/           One file per screen
   data/mockData.ts   Static sample practices, hadith, Arabic word and history
@@ -67,7 +68,7 @@ src/
   constants/theme.ts Light and dark colours, spacing, radius and font sizes
   hooks/use-theme.ts Picks the light or dark colours from the phone's setting
   types/             Shared TypeScript types (Practice, Hadith, ArabicWord…)
-  utils/             Date formatting and practice helpers
+  utils/             Date formatting, practice helpers and the form's validation rules
 ```
 
 ## Progress log
@@ -88,6 +89,11 @@ src/
 - **Week 8** — The temporary state-based tab bar is replaced by Expo Router tabs in the
   `(tabs)` route group (Today, Practices, Knowledge, History). Add / Edit Practice opens
   as a modal over the tabs, and Settings is a route of its own.
+- **Week 9** — One `PracticeForm` for adding and editing a practice: controlled inputs,
+  chips for category, type and tracking, a target that appears only for counted practices,
+  and validation messages under each field after the first press of Save. Every screen keeps
+  the focused field above the keyboard. Saving goes through the fake API, and the list and
+  details read the data again when they come back into view.
 
 ## Screenshots
 

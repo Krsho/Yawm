@@ -15,6 +15,7 @@ import { useTheme } from '@/hooks/use-theme';
  *   practice/[id]         Practice details, over the tabs
  *   settings              Settings, over the tabs
  *   add-practice          Add Practice (modal)
+ *   edit-practice/[id]    Edit Practice (modal), the same form filled in
  *
  * The screens draw their own headers, so the Stack header is hidden.
  */
@@ -33,6 +34,7 @@ export default function RootLayout() {
       >
         {/* A modal slides up from the bottom and covers the tab bar. */}
         <Stack.Screen name="add-practice" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit-practice/[id]" options={{ presentation: 'modal' }} />
       </Stack>
     </>
   );
