@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { spacing } from '../constants/theme';
@@ -11,28 +11,36 @@ interface ScreenProps {
   header?: ReactNode;
 }
 
-/** Page wrapper: keeps content inside the safe area and makes it scrollable. */
+/** Page wrapper: keeps content inside the safe area, makes it scrollable and keeps fields above the keyboard. */
 export function Screen({ children, header }: ScreenProps) {
   const theme = useTheme();
 
   return (
-    <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: theme.background }]}
-      edges={['top', 'left', 'right']}
-    >
-      {header}
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
+    // While the keyboard is open, KeyboardAvoidingView adds space at the bottom, so the
+    // ScrollView gets shorter and the field being typed in can scroll above the keyboard.
+    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+      <SafeAreaView
+        style={[styles.fill, { backgroundColor: theme.background }]}
+        edges={['top', 'left', 'right']}
       >
-        <View style={styles.inner}>{children}</View>
-      </ScrollView>
-    </SafeAreaView>
+        {header}
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          // A tap on a button works even while the keyboard is open (no double tap on Save).
+          keyboardShouldPersistTaps="handled"
+          // Scrolling the screen closes the keyboard.
+          keyboardDismissMode="on-drag"
+        >
+          <View style={styles.inner}>{children}</View>
+        </ScrollView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  fill: {
     flex: 1,
   },
   content: {

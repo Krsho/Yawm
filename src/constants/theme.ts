@@ -21,6 +21,7 @@ export const colors = {
     textFaint: '#A3AAA5',
     border: '#E7E4DC',
     thumb: '#FFFFFF', // switch knob
+    danger: '#B3261E', // form errors
   },
   dark: {
     primary: '#7CC29A',
@@ -38,6 +39,7 @@ export const colors = {
     textFaint: '#7E8A83',
     border: '#2B3631',
     thumb: '#FFFFFF',
+    danger: '#F2B8B5',
   },
 } as const;
 

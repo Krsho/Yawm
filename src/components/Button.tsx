@@ -10,9 +10,11 @@ interface ButtonProps {
   variant?: 'primary' | 'outline';
   icon?: ComponentProps<typeof Ionicons>['name'];
   onPress?: () => void;
+  /** While true, presses are ignored, e.g. during saving. */
+  disabled?: boolean;
 }
 
-export function Button({ label, variant = 'primary', icon, onPress }: ButtonProps) {
+export function Button({ label, variant = 'primary', icon, onPress, disabled = false }: ButtonProps) {
   const theme = useTheme();
   const isPrimary = variant === 'primary';
   const textColor = isPrimary ? theme.onPrimary : theme.primary;
@@ -20,12 +22,15 @@ export function Button({ label, variant = 'primary', icon, onPress }: ButtonProp
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.button,
         isPrimary
           ? { backgroundColor: theme.primary }
           : [styles.outline, { backgroundColor: theme.surface, borderColor: theme.primary }],
-        pressed && styles.pressed,
+        (pressed || disabled) && styles.pressed,
       ]}
     >
       {icon && <Ionicons name={icon} size={17} color={textColor} />}

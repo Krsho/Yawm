@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -19,7 +20,7 @@ import { PracticeRow } from '../components/PracticeRow';
 import { SectionHeader } from '../components/SectionHeader';
 import { SummaryRow } from '../components/SummaryRow';
 import { fontSize, radius, spacing } from '../constants/theme';
-import { fetchPractices } from '../data/api';
+import { deletePractice, fetchPractices } from '../data/api';
 import { useTheme } from '../hooks/use-theme';
 import { Practice, PracticeType } from '../types';
 import { formatLongDate } from '../utils/date';
@@ -49,13 +50,13 @@ export function PracticesScreen({ onOpenPractice, onAddPractice }: PracticesScre
   const theme = useTheme();
   const [practices, setPractices] = useState<Practice[]>([]);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
-  const [attempt, setAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('default');
 
-  // Load the practices when the screen opens, and again after "Try again".
-  useEffect(() => {
+  // Loads the practices. The returned cleanup ignores a late answer if the screen
+  // has left view in the meantime.
+  const load = useCallback(() => {
     let ignore = false;
     fetchPractices()
       .then((data) => {
@@ -70,11 +71,14 @@ export function PracticesScreen({ onOpenPractice, onAddPractice }: PracticesScre
     return () => {
       ignore = true;
     };
-  }, [attempt]);
+  }, []);
+
+  // Load whenever the screen comes into view, e.g. after the Add modal closes.
+  useFocusEffect(load);
 
   function retry() {
     setStatus('loading');
-    setAttempt((a) => a + 1);
+    load();
   }
 
   // Pull-to-refresh: the old list stays visible under the spinner.
@@ -95,7 +99,10 @@ export function PracticesScreen({ onOpenPractice, onAddPractice }: PracticesScre
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => setPractices((list) => list.filter((p) => p.id !== practice.id)),
+        onPress: async () => {
+          await deletePractice(practice.id);
+          setPractices((list) => list.filter((p) => p.id !== practice.id));
+        },
       },
     ]);
   }
