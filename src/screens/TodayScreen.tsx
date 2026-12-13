@@ -7,8 +7,9 @@ import { ProgressBar, ProgressRing } from '../components/Progress';
 import { SectionHeader } from '../components/SectionHeader';
 import { Screen } from '../components/Screen';
 import { fonts, fontSize, spacing } from '../constants/theme';
-import { mockUser, practices, wordOfTheDay } from '../data/mockData';
+import { mockUser, wordOfTheDay } from '../data/mockData';
 import { useTheme } from '../hooks/use-theme';
+import { usePracticesStore } from '../store/practices-store';
 import { formatLongDate } from '../utils/date';
 import { countCompleted } from '../utils/practice';
 
@@ -29,9 +30,11 @@ export function TodayScreen({
   onOpenKnowledge,
 }: TodayScreenProps) {
   const theme = useTheme();
+  // The same practices as every other screen, from the shared store.
+  const practices = usePracticesStore((state) => state.practices);
   const completed = countCompleted(practices);
   const total = practices.length;
-  const progress = completed / total;
+  const progress = total > 0 ? completed / total : 0; // no division by 0 while loading
   const featured = practices.filter((practice) => FEATURED_IDS.includes(practice.id));
 
   return (

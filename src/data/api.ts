@@ -14,11 +14,6 @@ export async function fetchPractices(options: { fail?: boolean } = {}): Promise<
   return [...practices];
 }
 
-/** Finds one practice by its id, or returns undefined if there is none. */
-export function getPractice(id: string): Practice | undefined {
-  return practices.find((practice) => practice.id === id);
-}
-
 /** Adds a new practice, not done yet, and returns it. */
 export async function savePractice(data: PracticeData): Promise<Practice> {
   await wait(500);
@@ -27,12 +22,14 @@ export async function savePractice(data: PracticeData): Promise<Practice> {
   return practice;
 }
 
-/** Changes the form fields of a practice and keeps the rest (progress, time, unit). */
-export async function updatePractice(id: string, data: PracticeData): Promise<void> {
+/** Changes the form fields of a practice, keeps the rest (progress, time, unit) and returns it. */
+export async function updatePractice(id: string, data: PracticeData): Promise<Practice> {
   await wait(500);
   const index = practices.findIndex((practice) => practice.id === id);
   if (index === -1) throw new Error('Practice not found');
-  practices[index] = { ...practices[index], ...data };
+  const updated = { ...practices[index], ...data };
+  practices[index] = updated;
+  return updated;
 }
 
 /** Removes a practice. */

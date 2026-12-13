@@ -1,7 +1,9 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 import { useTheme } from '@/hooks/use-theme';
+import { usePracticesStore } from '@/store/practices-store';
 
 /**
  * Root layout. The navigators form this tree:
@@ -21,6 +23,12 @@ import { useTheme } from '@/hooks/use-theme';
  */
 export default function RootLayout() {
   const theme = useTheme();
+  const load = usePracticesStore((state) => state.load);
+
+  // Load the practices once, when the app starts. Actions never change, so this runs once.
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <>

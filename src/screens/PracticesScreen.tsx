@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -20,8 +19,8 @@ import { PracticeRow } from '../components/PracticeRow';
 import { SectionHeader } from '../components/SectionHeader';
 import { SummaryRow } from '../components/SummaryRow';
 import { fontSize, radius, spacing } from '../constants/theme';
-import { deletePractice, fetchPractices } from '../data/api';
 import { useTheme } from '../hooks/use-theme';
+import { usePracticesStore } from '../store/practices-store';
 import { Practice, PracticeType } from '../types';
 import { formatLongDate } from '../utils/date';
 import { groupPractices } from '../utils/practice';
@@ -48,49 +47,23 @@ interface PracticesScreenProps {
 
 export function PracticesScreen({ onOpenPractice, onAddPractice }: PracticesScreenProps) {
   const theme = useTheme();
-  const [practices, setPractices] = useState<Practice[]>([]);
-  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
+  // Shared data from the store: one selector per value, so this screen re-renders
+  // only when one of these changes.
+  const practices = usePracticesStore((state) => state.practices);
+  const status = usePracticesStore((state) => state.status);
+  const load = usePracticesStore((state) => state.load);
+  const refreshPractices = usePracticesStore((state) => state.refresh);
+  const deletePractice = usePracticesStore((state) => state.deletePractice);
+  // Local state: only this screen needs it.
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('default');
 
-  // Loads the practices. The returned cleanup ignores a late answer if the screen
-  // has left view in the meantime.
-  const load = useCallback(() => {
-    let ignore = false;
-    fetchPractices()
-      .then((data) => {
-        if (!ignore) {
-          setPractices(data);
-          setStatus('ready');
-        }
-      })
-      .catch(() => {
-        if (!ignore) setStatus('error');
-      });
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  // Load whenever the screen comes into view, e.g. after the Add modal closes.
-  useFocusEffect(load);
-
-  function retry() {
-    setStatus('loading');
-    load();
-  }
-
   // Pull-to-refresh: the old list stays visible under the spinner.
   async function refresh() {
     setRefreshing(true);
-    try {
-      setPractices(await fetchPractices());
-    } catch {
-      // Keep the old list if the refresh fails.
-    } finally {
-      setRefreshing(false);
-    }
+    await refreshPractices();
+    setRefreshing(false);
   }
 
   function confirmDelete(practice: Practice) {
@@ -99,10 +72,7 @@ export function PracticesScreen({ onOpenPractice, onAddPractice }: PracticesScre
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: async () => {
-          await deletePractice(practice.id);
-          setPractices((list) => list.filter((p) => p.id !== practice.id));
-        },
+        onPress: () => deletePractice(practice.id),
       },
     ]);
   }
@@ -120,14 +90,15 @@ export function PracticesScreen({ onOpenPractice, onAddPractice }: PracticesScre
         style={[styles.safeArea, { backgroundColor: theme.background }]}
         edges={['top', 'left', 'right']}
       >
-        {status === 'loading' ? (
-          <ActivityIndicator style={styles.loading} size="large" color={theme.primary} />
-        ) : (
+        {/* 'idle' and 'loading' both show the spinner. */}
+        {status === 'error' ? (
           <EmptyState title="Could not load practices" message="Check your connection and try again.">
             <View style={styles.retryRow}>
-              <Button label="Try again" onPress={retry} />
+              <Button label="Try again" onPress={load} />
             </View>
           </EmptyState>
+        ) : (
+          <ActivityIndicator style={styles.loading} size="large" color={theme.primary} />
         )}
       </SafeAreaView>
     );

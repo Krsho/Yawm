@@ -1,19 +1,34 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ActivityIndicator } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { HeaderBar } from '@/components/HeaderBar';
 import { PracticeForm } from '@/components/PracticeForm';
 import { Screen } from '@/components/Screen';
-import { getPractice, updatePractice } from '@/data/api';
+import { useTheme } from '@/hooks/use-theme';
+import { usePractice, usePracticesStore } from '@/store/practices-store';
 import { toFormValues, toPracticeData } from '@/utils/practice-form';
 
 /** Edit Practice (/edit-practice/fajr, ...): the same form as Add, filled with the saved practice. */
 export default function EditPracticeModal() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const practice = getPractice(id);
+  const theme = useTheme();
+  const practice = usePractice(id);
+  const status = usePracticesStore((state) => state.status);
+  const updatePractice = usePracticesStore((state) => state.updatePractice);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const header = <HeaderBar title="Edit Practice" icon="close" onPress={close} />;
+
+  // The form reads its starting values only once, so it must wait until the practices
+  // have loaded; rendered too early it would start empty and stay empty.
+  if (status !== 'ready') {
+    return (
+      <Screen header={header}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </Screen>
+    );
+  }
 
   if (!practice) {
     return (

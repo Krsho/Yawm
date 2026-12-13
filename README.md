@@ -29,7 +29,7 @@ the Cross-Platform Development course.
 - [x] Expo Router navigation with a dynamic practice detail route
 - [x] Tabs and an Add / Edit Practice modal
 - [x] Create and edit forms with validation
-- [ ] Global state for practices and settings
+- [x] Global state for practices (Zustand store)
 - [ ] Local persistence on the device
 - [ ] Device feature (daily reminder notifications / haptics)
 - [ ] Supabase email/password login and cloud data
@@ -65,6 +65,7 @@ src/
   screens/           One file per screen
   data/mockData.ts   Static sample practices, hadith, Arabic word and history
   data/api.ts        Fake API: returns the sample practices after a short delay (until Supabase)
+  store/practices-store.ts  Zustand store: the practices every screen reads, and the actions that change them
   constants/theme.ts Light and dark colours, spacing, radius and font sizes
   hooks/use-theme.ts Picks the light or dark colours from the phone's setting
   types/             Shared TypeScript types (Practice, Hadith, ArabicWord…)
@@ -105,3 +106,7 @@ src/
 
 The Hadith of the Day is taken from *Sahih Muslim* (no. 2699). Hadith text, source and
 grade are shown only where they are reliably established.
+- **Week 10** — The practices live in one Zustand store (`src/store/practices-store.ts`),
+  loaded once in the root layout. Today, Practices, the details and both forms read it
+  with selectors, so adding, editing or deleting a practice shows on every screen at once;
+  the reloads on focus from Week 9 are gone.
